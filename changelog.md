@@ -2,9 +2,9 @@
 ## v1.7.6 (2026-12-02)
 - Added legendary and mythic textures for the new demon difficulties
 - Added GDPS checks to prevent use of the mod outside of the main servers
-- Added an option to disable the new demon difficulties in the settings ([#22](https://github.com/hiimjasmine00/DemonsInBetween/issues/22))
+- Added an option to disable the new demon difficulties in the settings ([#21](https://github.com/hiimjasmine00/DemonsInBetween/issues/21))
 - Added an option to disable notifications for when the GDDL is loaded in the settings ([#17](https://github.com/hiimjasmine00/DemonsInBetween/issues/17))
-- Fixed quick search not working when used before the GDDL is loaded ([#18](https://github.com/hiimjasmine00/DemonsInBetween/issues/18))
+- Fixed quick search not working when used before the GDDL is loaded ([#22](https://github.com/hiimjasmine00/DemonsInBetween/issues/22))
 
 ## v1.7.5 (2026-11-27)
 - Fixed a bug where exiting quick search would sometimes crash the game on Android and macOS ([#25](https://github.com/hiimjasmine00/DemonsInBetween/issues/25))
