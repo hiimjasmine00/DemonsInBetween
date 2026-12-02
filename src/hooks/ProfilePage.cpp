@@ -4,12 +4,14 @@
 #define USER_DATA_API_EVENTS
 #include <hiimjasmine00.user_data_api/UserDataAPI.hpp>
 #include <jasmine/hook.hpp>
+#include <jasmine/setting.hpp>
 
 using namespace geode::prelude;
 
 class $modify(DIBProfilePage, ProfilePage) {
     static void onModify(ModifyBase<ModifyDerive<DIBProfilePage, ProfilePage>>& self) {
-        jasmine::hook::modify(self.m_hooks, "ProfilePage::onStatInfo", "enable-demon-breakdown");
+        jasmine::hook::get(self.m_hooks, "ProfilePage::onStatInfo",
+            DemonsInBetween::enabled && jasmine::setting::getValue<bool>("enable-demon-breakdown"));
     }
 
     void onStatInfo(CCObject* sender) {

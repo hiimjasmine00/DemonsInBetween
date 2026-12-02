@@ -20,7 +20,7 @@ struct matjson::Serialize<DemonBreakdown> {
 
 namespace DemonsInBetween {
     extern std::map<int, LadderDemon> gddl;
-    extern std::map<int, std::vector<std::string>> gddlDifficulties;
+    extern bool enabled;
 
     LadderDemon* demonForLevel(int levelID);
     cocos2d::CCPoint offsetForDifficulty(int difficulty, GJDifficultyName name);

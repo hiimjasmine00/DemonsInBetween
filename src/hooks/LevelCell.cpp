@@ -11,7 +11,8 @@ class $modify(DIBLevelCell, LevelCell) {
     static void onModify(ModifyBase<ModifyDerive<DIBLevelCell, LevelCell>>& self) {
         (void)self.setHookPriorityAfterPost("LevelCell::loadFromLevel", "itzkiba.grandpa_demon");
         (void)self.setHookPriorityAfterPost("LevelCell::loadFromLevel", "minemaker0430.gddp_integration");
-        jasmine::hook::modify(self.m_hooks, "LevelCell::loadFromLevel", "enable-difficulties");
+        jasmine::hook::get(self.m_hooks, "LevelCell::loadFromLevel",
+            DemonsInBetween::enabled && jasmine::setting::getValue<bool>("enable-difficulties"));
     }
 
     void loadFromLevel(GJGameLevel* level) {
@@ -39,8 +40,12 @@ class $modify(DIBLevelCell, LevelCell) {
                 else return;
             }
 
-            difficultyContainer->addChild(DemonsInBetween::spriteForDifficulty(difficultySprite->getPosition(),
-                demon->difficulty, GJDifficultyName::Short, DemonsInBetween::stateForLevel(m_level)), 3);
+            difficultyContainer->addChild(DemonsInBetween::spriteForDifficulty(
+                difficultySprite->getPosition(),
+                jasmine::setting::getValue<bool>("enable-extra-difficulties") ? demon->difficulty : std::min(demon->difficulty, 20),
+                GJDifficultyName::Short,
+                DemonsInBetween::stateForLevel(m_level)
+            ), 3);
             difficultySprite->setOpacity(0);
         }
     }

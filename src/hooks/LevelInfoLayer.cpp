@@ -4,6 +4,7 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
+#include <jasmine/hook.hpp>
 #include <jasmine/setting.hpp>
 
 using namespace geode::prelude;
@@ -23,6 +24,7 @@ class $modify(DIBLevelInfoLayer, LevelInfoLayer) {
     static void onModify(ModifyBase<ModifyDerive<DIBLevelInfoLayer, LevelInfoLayer>>& self) {
         (void)self.setHookPriorityAfterPost("LevelInfoLayer::init", "itzkiba.grandpa_demon");
         (void)self.setHookPriorityAfterPost("LevelInfoLayer::init", "minemaker0430.gddp_integration");
+        jasmine::hook::get(self.m_hooks, "LevelInfoLayer::init", DemonsInBetween::enabled);
     }
 
     bool init(GJGameLevel* level, bool challenge) {
@@ -34,8 +36,10 @@ class $modify(DIBLevelInfoLayer, LevelInfoLayer) {
         auto demon = DemonsInBetween::demonForLevel(levelID);
         if (!demon) return true;
 
+        auto demonDifficulty = jasmine::setting::getValue<bool>("enable-extra-difficulties") ? demon->difficulty : std::min(demon->difficulty, 20);
+
         auto demonInfoButton = CCMenuItemSpriteExtra::create(
-            CircleButtonSprite::createWithSpriteFrameName(fmt::format("DIB_{:02d}_001.png"_spr, demon->difficulty).c_str()),
+            CircleButtonSprite::createWithSpriteFrameName(fmt::format("DIB_{:02d}_001.png"_spr, demonDifficulty).c_str()),
             this, menu_selector(DIBLevelInfoLayer::onDemonInfo)
         );
         demonInfoButton->setID("demon-info-button"_spr);
@@ -57,7 +61,7 @@ class $modify(DIBLevelInfoLayer, LevelInfoLayer) {
             }
 
             addChild(DemonsInBetween::spriteForDifficulty(m_difficultySprite->getPosition(),
-                demon->difficulty, GJDifficultyName::Long, DemonsInBetween::stateForLevel(m_level)), 3);
+                demonDifficulty, GJDifficultyName::Long, DemonsInBetween::stateForLevel(m_level)), 3);
             m_difficultySprite->setOpacity(0);
         }
 
@@ -68,6 +72,8 @@ class $modify(DIBLevelInfoLayer, LevelInfoLayer) {
         auto demon = DemonsInBetween::demonForLevel(m_level->m_levelID.value());
         if (!demon) return;
 
+        auto demonDifficulty = jasmine::setting::getValue<bool>("enable-extra-difficulties") ? demon->difficulty : std::min(demon->difficulty, 20);
+
         FLAlertLayer::create("Demon Info", fmt::format(
             "<cy>{}</c>\n"
             "<cg>Tier</c>: {}\n"
@@ -77,7 +83,7 @@ class $modify(DIBLevelInfoLayer, LevelInfoLayer) {
             m_level->m_levelName,
             round(demon->tier * 100.0) / 100.0,
             demon->enjoyment >= 0.0 ? fmt::to_string(round(demon->enjoyment * 100.0) / 100.0) : "N/A",
-            demon->difficulty < difficulties.size() ? difficulties[demon->difficulty] : "Unknown Demon",
+            demonDifficulty < difficulties.size() ? difficulties[demonDifficulty] : "Unknown Demon",
             m_level->m_demonDifficulty < originalDifficulties.size() ? originalDifficulties[m_level->m_demonDifficulty] : "Unknown Demon"
         ), "OK")->show();
     }

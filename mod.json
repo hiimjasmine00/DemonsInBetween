@@ -1,12 +1,12 @@
 {
-    "geode": "6.0.0",
+    "geode": "6.1.0",
     "gd": {
         "android": "2.2091",
         "win": "2.2091",
         "mac": "2.2091",
         "ios": "2.2091"
     },
-    "version": "v1.7.5",
+    "version": "v1.7.6",
     "id": "hiimjustin000.demons_in_between",
     "name": "Demons In Between",
     "developer": "hiimjasmine00",
@@ -55,6 +55,18 @@
         "enable-difficulties": {
             "name": "Enable Demon Difficulties",
             "description": "Whether or not to enable the additional demon difficulties.",
+            "type": "bool",
+            "default": true
+        },
+        "enable-extra-difficulties": {
+            "name": "Enable Extra Demon Difficulties",
+            "description": "Whether or not to enable the demon difficulties past extreme demon.",
+            "type": "bool",
+            "default": true
+        },
+        "enable-notifications": {
+            "name": "Enable Notifications",
+            "description": "Whether or not to enable notifications for when the GDDL is loaded.",
             "type": "bool",
             "default": true
         },

@@ -12,7 +12,8 @@ class $modify(DIBGameLevelManager, GameLevelManager) {
         auto enableBreakdown = jasmine::setting::get<bool>("enable-demon-breakdown");
         auto sendBreakdown = jasmine::setting::get<bool>("send-demon-breakdown");
 
-        auto hook = jasmine::hook::get(self.m_hooks, "GameLevelManager::updateUserScore", enableBreakdown->getValue() && sendBreakdown->getValue());
+        auto hook = jasmine::hook::get(self.m_hooks, "GameLevelManager::updateUserScore",
+            DemonsInBetween::enabled && enableBreakdown->getValue() && sendBreakdown->getValue());
         if (hook) {
             SettingChangedEventV3(GEODE_MOD_ID, "enable-demon-breakdown").listen([sendBreakdown, hook](std::shared_ptr<SettingV3> setting) {
                 jasmine::hook::toggle(hook, std::static_pointer_cast<BoolSettingV3>(std::move(setting))->getValue() && sendBreakdown->getValue());

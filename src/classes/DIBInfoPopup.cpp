@@ -2,6 +2,7 @@
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/GameToolbox.hpp>
 #include <jasmine/mod.hpp>
+#include <jasmine/setting.hpp>
 
 using namespace geode::prelude;
 using namespace jasmine::mod;
@@ -58,6 +59,14 @@ bool DIBInfoPopup::init(const DemonBreakdown& breakdown) {
 
     m_completionCountClassic = breakdown.classic;
     m_completionCountPlatformer = breakdown.platformer;
+
+    auto enableExtraDifficulties = jasmine::setting::getValue<bool>("enable-extra-difficulties");
+    if (!enableExtraDifficulties) {
+        for (int i = 21; i < 31; i++) {
+            m_completionCountClassic[20] += breakdown.classic[i];
+            m_completionCountPlatformer[20] += breakdown.platformer[i];
+        }
+    }
 
     auto classicLabel = CCLabelBMFont::create(fmt::format("Classic: {}", m_completionCountClassic[0]).c_str(), "goldFont.fnt");
     classicLabel->setScale(0.7f);
@@ -120,6 +129,7 @@ bool DIBInfoPopup::init(const DemonBreakdown& breakdown) {
     nextButton->setID("next-button");
     m_buttonMenu->addChild(nextButton);
 
+    m_totalPages = enableExtraDifficulties ? 6 : 4;
     loadPage(0);
 
     return true;
@@ -134,7 +144,7 @@ void DIBInfoPopup::onNextPage(CCObject* sender) {
 }
 
 void DIBInfoPopup::loadPage(int page) {
-    m_page = (6 + (page % 6)) % 6;
+    m_page = (m_totalPages + (page % m_totalPages)) % m_totalPages;
 
     auto sfc = CCSpriteFrameCache::get();
     for (int i = 0; i < 5; i++) {

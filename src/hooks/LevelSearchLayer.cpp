@@ -1,6 +1,7 @@
 #include "../DemonsInBetween.hpp"
 #include "../classes/DIBSearchPopup.hpp"
 #include <Geode/modify/LevelSearchLayer.hpp>
+#include <jasmine/hook.hpp>
 
 using namespace geode::prelude;
 
@@ -8,6 +9,10 @@ class $modify(DIBLevelSearchLayer, LevelSearchLayer) {
     struct Fields {
         CCMenuItemSpriteExtra* m_quickSearchButton = nullptr;
     };
+
+    static void onModify(ModifyBase<ModifyDerive<DIBLevelSearchLayer, LevelSearchLayer>>& self) {
+        jasmine::hook::get(self.m_hooks, "LevelSearchLayer::init", DemonsInBetween::enabled);
+    }
 
     bool init(int searchType) {
         if (!LevelSearchLayer::init(searchType)) return false;

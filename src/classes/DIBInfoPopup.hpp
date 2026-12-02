@@ -9,6 +9,7 @@ protected:
     std::array<cocos2d::CCLabelBMFont*, 5> m_demonClassicLabels;
     std::array<cocos2d::CCLabelBMFont*, 5> m_demonPlatformerLabels;
     int m_page;
+    int m_totalPages;
 
     bool init(const DemonBreakdown& breakdown);
     void onPrevPage(cocos2d::CCObject* sender);

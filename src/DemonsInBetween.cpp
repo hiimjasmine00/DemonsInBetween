@@ -4,6 +4,7 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/loader/GameEvent.hpp>
 #include <Geode/ui/Notification.hpp>
+#include <jasmine/gdps.hpp>
 #include <jasmine/mod.hpp>
 #include <jasmine/search.hpp>
 #include <jasmine/setting.hpp>
@@ -15,19 +16,25 @@ using namespace geode::prelude;
 using namespace jasmine::mod;
 
 std::map<int, LadderDemon> DemonsInBetween::gddl;
-std::map<int, std::vector<std::string>> DemonsInBetween::gddlDifficulties = {};
+bool DemonsInBetween::enabled = !jasmine::gdps::isActive();
 
 // Yes, this is hardcoded, but surely I'll update this when a new top 1 is rated, right? Right? ...Right?
 constexpr int hardestDemon = 149992717;
 
 $on_game(Loaded) {
+    if (!DemonsInBetween::enabled) {
+        log::warn("Demons In Between is partially disabled due to a GDPS being active.\nThe URL detected was: {}", jasmine::gdps::getURL());
+    }
+
     spawn(
         web::WebRequest().get("https://docs.google.com/spreadsheets/d/1qKlWKpDkOpU1ZF6V6xGfutDY2NvcA8MNPnsv6GBkKPQ/gviz/tq?tqx=out:csv&sheet=GDDL"),
         [](web::WebResponse res) {
+            auto enableNotifications = jasmine::setting::getValue<bool>("enable-notifications");
+
             if (!res.ok()) {
                 auto errorString = fmt::format("Failed to fetch GDDL data: HTTP {}", res.code());
                 log::error("{}", errorString);
-                Notification::create(errorString, NotificationIcon::Error)->show();
+                if (enableNotifications) Notification::create(errorString, NotificationIcon::Error)->show();
                 return;
             }
 
@@ -49,8 +56,12 @@ $on_game(Loaded) {
                     auto value = values[j];
                     if (key == "ID") {
                         if (auto num = numFromString<int>(value)) demon.id = num.unwrap();
-                        if (demon.id == hardestDemon) demon.difficulty = 30;
                         if (demon.id < mainLevels.size()) demon.id = mainLevels[demon.id];
+                        else if (!DemonsInBetween::enabled) {
+                            demon.id = 0;
+                            break;
+                        }
+                        if (demon.id == hardestDemon) demon.difficulty = 30;
                         if (demon.id < 1) break;
                     }
                     else if (key == "Tier") {
@@ -72,7 +83,7 @@ $on_game(Loaded) {
 
             auto successString = fmt::format("Loaded GDDL data with {} demons", DemonsInBetween::gddl.size());
             log::info("{}", successString);
-            Notification::create(successString, NotificationIcon::Success)->show();
+            if (enableNotifications) Notification::create(successString, NotificationIcon::Success)->show();
         }
     );
 }
@@ -110,7 +121,7 @@ CCSprite* DemonsInBetween::spriteForDifficulty(const CCPoint& position, int diff
     auto sprite = CCSprite::createWithSpriteFrameName(fmt::format(
         "DIB_{:02d}{}_btn{}_001.png"_spr,
         difficulty,
-        difficulty < 21 ? (state == GJFeatureState::Legendary ? "_4" : state == GJFeatureState::Mythic ? "_5" : "") : "",
+        state == GJFeatureState::Legendary ? "_4" : state == GJFeatureState::Mythic ? "_5" : "",
         name == GJDifficultyName::Long ? "2" : ""
     ).c_str());
     sprite->setPosition(position + offsetForDifficulty(difficulty, name));
